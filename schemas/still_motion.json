@@ -1,0 +1,1629 @@
+{
+  "ok": true,
+  "name": "still_motion",
+  "kind": "shot_type",
+  "engine_rules_available": true,
+  "json_schema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "shot_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Unique non-empty shot identifier within the spec."
+      },
+      "shot_type": {
+        "const": "still_motion",
+        "description": "Engine shot_type 'still_motion'."
+      },
+      "asset_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Asset ID from visual.assets (required for image shots)."
+      },
+      "framing": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "full_bleed",
+          "framed",
+          null
+        ],
+        "description": "Framing mode for the shot."
+      },
+      "fit": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "cover",
+          "contain",
+          null
+        ]
+      },
+      "focal_point": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "description": "Normalized [x, y] crop focal point in [0.0, 1.0] (image shots only).",
+        "x-semantics": "[0.5, 0.5] is center; [0.0, 0.0] is top-left.",
+        "items": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      },
+      "show_credit": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "default": true,
+        "description": "Whether to render the asset/shot credit line."
+      },
+      "credit": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Optional credit override text."
+      },
+      "eyebrow": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Small accent pill above the headline."
+      },
+      "headline": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Primary display headline text."
+      },
+      "subheadline": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Optional secondary headline line."
+      },
+      "fact_ids": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "description": "Fact IDs from fact_bank.facts backing this shot.",
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "duration_s": {
+        "type": [
+          "number",
+          "string",
+          "null"
+        ],
+        "minimum": 0.0,
+        "description": "Optional explicit duration hint in seconds when end is omitted."
+      },
+      "start": {
+        "x-falsy-ok": true,
+        "anyOf": [
+          {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Timeline anchor locating a shot start, end, or reveal point.",
+            "x-semantics": "Specify one of: {beat_index, offset_s?}, {phrase, occurrence?, edge?, offset_s?}, or {seconds}. beat_index and occurrence are 1-based; offset_s and seconds are in seconds.",
+            "properties": {
+              "beat_index": {
+                "type": [
+                  "integer",
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "1-based index into script.beats."
+              },
+              "phrase": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Sub-phrase matched against the narration transcript."
+              },
+              "edge": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "start",
+                  "end",
+                  null
+                ],
+                "default": "start",
+                "description": "Which edge of the matched phrase to anchor to."
+              },
+              "offset_s": {
+                "x-falsy-ok": true,
+                "anyOf": [
+                  {
+                    "type": [
+                      "number",
+                      "string",
+                      "null"
+                    ],
+                    "default": 0.0,
+                    "description": "Offset in seconds added to the anchor point."
+                  },
+                  {
+                    "enum": [
+                      "",
+                      0,
+                      false,
+                      []
+                    ]
+                  }
+                ],
+                "description": "Offset in seconds added to the anchor point."
+              },
+              "seconds": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "minimum": 0.0,
+                "description": "Absolute video timeline timestamp in seconds (>= 0)."
+              },
+              "occurrence": {
+                "x-falsy-ok": true,
+                "anyOf": [
+                  {
+                    "type": [
+                      "integer",
+                      "number",
+                      "string",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "default": 1,
+                    "description": "1-based occurrence index when phrase appears multiple times."
+                  },
+                  {
+                    "enum": [
+                      "",
+                      0,
+                      false,
+                      []
+                    ]
+                  }
+                ],
+                "description": "1-based occurrence index when phrase appears multiple times."
+              }
+            }
+          },
+          {
+            "enum": [
+              "",
+              0,
+              false,
+              []
+            ]
+          }
+        ],
+        "description": "Timeline anchor locating a shot start, end, or reveal point."
+      },
+      "end": {
+        "x-falsy-ok": true,
+        "anyOf": [
+          {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Timeline anchor locating a shot start, end, or reveal point.",
+            "x-semantics": "Specify one of: {beat_index, offset_s?}, {phrase, occurrence?, edge?, offset_s?}, or {seconds}. beat_index and occurrence are 1-based; offset_s and seconds are in seconds.",
+            "properties": {
+              "beat_index": {
+                "type": [
+                  "integer",
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "1-based index into script.beats."
+              },
+              "phrase": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Sub-phrase matched against the narration transcript."
+              },
+              "edge": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "start",
+                  "end",
+                  null
+                ],
+                "default": "start",
+                "description": "Which edge of the matched phrase to anchor to."
+              },
+              "offset_s": {
+                "x-falsy-ok": true,
+                "anyOf": [
+                  {
+                    "type": [
+                      "number",
+                      "string",
+                      "null"
+                    ],
+                    "default": 0.0,
+                    "description": "Offset in seconds added to the anchor point."
+                  },
+                  {
+                    "enum": [
+                      "",
+                      0,
+                      false,
+                      []
+                    ]
+                  }
+                ],
+                "description": "Offset in seconds added to the anchor point."
+              },
+              "seconds": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "minimum": 0.0,
+                "description": "Absolute video timeline timestamp in seconds (>= 0)."
+              },
+              "occurrence": {
+                "x-falsy-ok": true,
+                "anyOf": [
+                  {
+                    "type": [
+                      "integer",
+                      "number",
+                      "string",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "default": 1,
+                    "description": "1-based occurrence index when phrase appears multiple times."
+                  },
+                  {
+                    "enum": [
+                      "",
+                      0,
+                      false,
+                      []
+                    ]
+                  }
+                ],
+                "description": "1-based occurrence index when phrase appears multiple times."
+              }
+            }
+          },
+          {
+            "enum": [
+              "",
+              0,
+              false,
+              []
+            ]
+          }
+        ],
+        "description": "Timeline anchor locating a shot start, end, or reveal point."
+      },
+      "transition": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Transition into this shot.",
+        "properties": {
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cut",
+              "crossfade",
+              null
+            ],
+            "default": "crossfade"
+          },
+          "duration_s": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "minimum": 0.0,
+            "default": 0.5,
+            "description": "Transition duration in seconds."
+          }
+        }
+      },
+      "motion": {
+        "x-falsy-ok": true,
+        "anyOf": [
+          {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Camera motion parameters for image shots.",
+            "properties": {
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "ken_burns",
+                  "static",
+                  "none",
+                  null
+                ],
+                "description": "Motion preset."
+              },
+              "direction": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "push_in",
+                  "pull_out",
+                  "pan_left",
+                  "pan_right",
+                  "auto",
+                  "alternate",
+                  null
+                ],
+                "default": "alternate",
+                "description": "Motion direction."
+              },
+              "zoom_rate": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "default": 0.016,
+                "description": "Zoom speed per second."
+              },
+              "pan_rate": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "default": 0.021,
+                "description": "Pan speed fraction per second."
+              },
+              "max_zoom": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "minimum": 1.0,
+                "default": 1.24,
+                "description": "Maximum zoom factor."
+              },
+              "ease_s": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ],
+                "minimum": 0.0,
+                "default": 0.5,
+                "description": "Ease-in/out duration in seconds."
+              }
+            }
+          },
+          {
+            "enum": [
+              "",
+              0,
+              false,
+              []
+            ]
+          }
+        ],
+        "description": "Camera motion parameters for image shots."
+      },
+      "scrim": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Gradient readability scrim over full-bleed images or supported full-bleed graphics.",
+        "properties": {
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "opacity": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "minimum": 0.0,
+            "maximum": 1.0
+          },
+          "top": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "bottom": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "#RRGGBB hex color."
+          }
+        }
+      },
+      "background": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Per-shot background fill (framed shots and graphic shots only).",
+        "properties": {
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "style": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "#RRGGBB hex color."
+          },
+          "color_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "#RRGGBB hex color."
+          },
+          "gradient_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "#RRGGBB hex color."
+          },
+          "asset_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Registered image asset_id when kind is 'image'."
+          }
+        }
+      },
+      "labels": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "description": "Timed overlay labels rendered on this shot.",
+        "items": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Timed overlay text label drawn on a shot.",
+          "x-semantics": "x and y are normalized canvas coordinates in [0.0, 1.0] (origin at top-left).",
+          "properties": {
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Label text to render."
+            },
+            "start": {
+              "x-falsy-ok": true,
+              "anyOf": [
+                {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Timeline anchor locating a shot start, end, or reveal point.",
+                  "x-semantics": "Specify one of: {beat_index, offset_s?}, {phrase, occurrence?, edge?, offset_s?}, or {seconds}. beat_index and occurrence are 1-based; offset_s and seconds are in seconds.",
+                  "properties": {
+                    "beat_index": {
+                      "type": [
+                        "integer",
+                        "number",
+                        "string",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "description": "1-based index into script.beats."
+                    },
+                    "phrase": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Sub-phrase matched against the narration transcript."
+                    },
+                    "edge": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "start",
+                        "end",
+                        null
+                      ],
+                      "default": "start",
+                      "description": "Which edge of the matched phrase to anchor to."
+                    },
+                    "offset_s": {
+                      "x-falsy-ok": true,
+                      "anyOf": [
+                        {
+                          "type": [
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "default": 0.0,
+                          "description": "Offset in seconds added to the anchor point."
+                        },
+                        {
+                          "enum": [
+                            "",
+                            0,
+                            false,
+                            []
+                          ]
+                        }
+                      ],
+                      "description": "Offset in seconds added to the anchor point."
+                    },
+                    "seconds": {
+                      "type": [
+                        "number",
+                        "string",
+                        "null"
+                      ],
+                      "minimum": 0.0,
+                      "description": "Absolute video timeline timestamp in seconds (>= 0)."
+                    },
+                    "occurrence": {
+                      "x-falsy-ok": true,
+                      "anyOf": [
+                        {
+                          "type": [
+                            "integer",
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 1,
+                          "default": 1,
+                          "description": "1-based occurrence index when phrase appears multiple times."
+                        },
+                        {
+                          "enum": [
+                            "",
+                            0,
+                            false,
+                            []
+                          ]
+                        }
+                      ],
+                      "description": "1-based occurrence index when phrase appears multiple times."
+                    }
+                  }
+                },
+                {
+                  "enum": [
+                    "",
+                    0,
+                    false,
+                    []
+                  ]
+                }
+              ],
+              "description": "Timeline anchor locating a shot start, end, or reveal point."
+            },
+            "end": {
+              "x-falsy-ok": true,
+              "anyOf": [
+                {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Timeline anchor locating a shot start, end, or reveal point.",
+                  "x-semantics": "Specify one of: {beat_index, offset_s?}, {phrase, occurrence?, edge?, offset_s?}, or {seconds}. beat_index and occurrence are 1-based; offset_s and seconds are in seconds.",
+                  "properties": {
+                    "beat_index": {
+                      "type": [
+                        "integer",
+                        "number",
+                        "string",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "description": "1-based index into script.beats."
+                    },
+                    "phrase": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Sub-phrase matched against the narration transcript."
+                    },
+                    "edge": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "start",
+                        "end",
+                        null
+                      ],
+                      "default": "start",
+                      "description": "Which edge of the matched phrase to anchor to."
+                    },
+                    "offset_s": {
+                      "x-falsy-ok": true,
+                      "anyOf": [
+                        {
+                          "type": [
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "default": 0.0,
+                          "description": "Offset in seconds added to the anchor point."
+                        },
+                        {
+                          "enum": [
+                            "",
+                            0,
+                            false,
+                            []
+                          ]
+                        }
+                      ],
+                      "description": "Offset in seconds added to the anchor point."
+                    },
+                    "seconds": {
+                      "type": [
+                        "number",
+                        "string",
+                        "null"
+                      ],
+                      "minimum": 0.0,
+                      "description": "Absolute video timeline timestamp in seconds (>= 0)."
+                    },
+                    "occurrence": {
+                      "x-falsy-ok": true,
+                      "anyOf": [
+                        {
+                          "type": [
+                            "integer",
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 1,
+                          "default": 1,
+                          "description": "1-based occurrence index when phrase appears multiple times."
+                        },
+                        {
+                          "enum": [
+                            "",
+                            0,
+                            false,
+                            []
+                          ]
+                        }
+                      ],
+                      "description": "1-based occurrence index when phrase appears multiple times."
+                    }
+                  }
+                },
+                {
+                  "enum": [
+                    "",
+                    0,
+                    false,
+                    []
+                  ]
+                }
+              ],
+              "description": "Timeline anchor locating a shot start, end, or reveal point."
+            },
+            "x": {
+              "type": [
+                "number",
+                "string",
+                "null"
+              ],
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Normalized horizontal position in [0, 1]."
+            },
+            "y": {
+              "type": [
+                "number",
+                "string",
+                "null"
+              ],
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Normalized vertical position in [0, 1]."
+            },
+            "align": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "left",
+                "center",
+                "right",
+                null
+              ],
+              "description": "Horizontal text alignment."
+            },
+            "size": {
+              "type": [
+                "number",
+                "string",
+                "null"
+              ],
+              "minimum": 1,
+              "description": "Font size in pixels."
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Text color as #RRGGBB hex or palette token."
+            },
+            "bg_color": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Optional pill/background color as #RRGGBB hex or palette token."
+            },
+            "bg_opacity": {
+              "type": [
+                "number",
+                "string",
+                "null"
+              ],
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "description": "Background opacity in [0, 1]."
+            },
+            "pill": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether to draw a rounded pill behind the label."
+            },
+            "font": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Font role (display, body, mono, caption) or asset_id."
+            },
+            "number": {
+              "type": [
+                "integer",
+                "number",
+                "string",
+                "null"
+              ],
+              "description": "Optional callout badge number."
+            }
+          }
+        }
+      },
+      "graphic": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Graphic payload for graphic shots (counter, timeline, card, camera_path, path_draw, shape_dimension, label_connector, layered_parallax).",
+        "properties": {
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Graphic kind name."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sublabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suffix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qualifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_value": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "end_value": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "decimals": {
+            "type": [
+              "integer",
+              "number",
+              "string",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "thousands_grouping": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": true,
+            "description": "Set false to format years without commas (e.g. 1969)."
+          },
+          "orientation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "vertical",
+              null
+            ],
+            "default": "vertical",
+            "description": "Only 'vertical' is supported for timeline graphics."
+          },
+          "reveal_mode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "staggered",
+              "all",
+              null
+            ],
+            "default": "staggered"
+          },
+          "events": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "One event entry on a timeline graphic.",
+              "properties": {
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Date or era pill text."
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Primary event label."
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Optional secondary detail line."
+                },
+                "reveal": {
+                  "x-falsy-ok": true,
+                  "anyOf": [
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Timeline anchor locating a shot start, end, or reveal point.",
+                      "x-semantics": "Specify one of: {beat_index, offset_s?}, {phrase, occurrence?, edge?, offset_s?}, or {seconds}. beat_index and occurrence are 1-based; offset_s and seconds are in seconds.",
+                      "properties": {
+                        "beat_index": {
+                          "type": [
+                            "integer",
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 1,
+                          "description": "1-based index into script.beats."
+                        },
+                        "phrase": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Sub-phrase matched against the narration transcript."
+                        },
+                        "edge": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "start",
+                            "end",
+                            null
+                          ],
+                          "default": "start",
+                          "description": "Which edge of the matched phrase to anchor to."
+                        },
+                        "offset_s": {
+                          "x-falsy-ok": true,
+                          "anyOf": [
+                            {
+                              "type": [
+                                "number",
+                                "string",
+                                "null"
+                              ],
+                              "default": 0.0,
+                              "description": "Offset in seconds added to the anchor point."
+                            },
+                            {
+                              "enum": [
+                                "",
+                                0,
+                                false,
+                                []
+                              ]
+                            }
+                          ],
+                          "description": "Offset in seconds added to the anchor point."
+                        },
+                        "seconds": {
+                          "type": [
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 0.0,
+                          "description": "Absolute video timeline timestamp in seconds (>= 0)."
+                        },
+                        "occurrence": {
+                          "x-falsy-ok": true,
+                          "anyOf": [
+                            {
+                              "type": [
+                                "integer",
+                                "number",
+                                "string",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "default": 1,
+                              "description": "1-based occurrence index when phrase appears multiple times."
+                            },
+                            {
+                              "enum": [
+                                "",
+                                0,
+                                false,
+                                []
+                              ]
+                            }
+                          ],
+                          "description": "1-based occurrence index when phrase appears multiple times."
+                        }
+                      }
+                    },
+                    {
+                      "enum": [
+                        "",
+                        0,
+                        false,
+                        []
+                      ]
+                    }
+                  ],
+                  "description": "Timeline anchor locating a shot start, end, or reveal point."
+                }
+              }
+            }
+          },
+          "keyframes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Camera-path keyframe in normalized image coordinates.",
+              "x-semantics": "t is normalized shot progress in [0.0, 1.0]; cx, cy are normalized focus coordinates in [0.0, 1.0]; zoom >= 1.0.",
+              "properties": {
+                "t": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "description": "Normalized time fraction in [0, 1]."
+                },
+                "cx": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "description": "Normalized horizontal center in [0, 1]."
+                },
+                "cy": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "description": "Normalized vertical center in [0, 1]."
+                },
+                "zoom": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0.1,
+                  "description": "Zoom factor (1.0 = fit, >1.0 = zoom in)."
+                }
+              }
+            }
+          },
+          "labels": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Timed overlay text label drawn on a shot.",
+              "x-semantics": "x and y are normalized canvas coordinates in [0.0, 1.0] (origin at top-left).",
+              "properties": {
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Label text to render."
+                },
+                "start": {
+                  "x-falsy-ok": true,
+                  "anyOf": [
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Timeline anchor locating a shot start, end, or reveal point.",
+                      "x-semantics": "Specify one of: {beat_index, offset_s?}, {phrase, occurrence?, edge?, offset_s?}, or {seconds}. beat_index and occurrence are 1-based; offset_s and seconds are in seconds.",
+                      "properties": {
+                        "beat_index": {
+                          "type": [
+                            "integer",
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 1,
+                          "description": "1-based index into script.beats."
+                        },
+                        "phrase": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Sub-phrase matched against the narration transcript."
+                        },
+                        "edge": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "start",
+                            "end",
+                            null
+                          ],
+                          "default": "start",
+                          "description": "Which edge of the matched phrase to anchor to."
+                        },
+                        "offset_s": {
+                          "x-falsy-ok": true,
+                          "anyOf": [
+                            {
+                              "type": [
+                                "number",
+                                "string",
+                                "null"
+                              ],
+                              "default": 0.0,
+                              "description": "Offset in seconds added to the anchor point."
+                            },
+                            {
+                              "enum": [
+                                "",
+                                0,
+                                false,
+                                []
+                              ]
+                            }
+                          ],
+                          "description": "Offset in seconds added to the anchor point."
+                        },
+                        "seconds": {
+                          "type": [
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 0.0,
+                          "description": "Absolute video timeline timestamp in seconds (>= 0)."
+                        },
+                        "occurrence": {
+                          "x-falsy-ok": true,
+                          "anyOf": [
+                            {
+                              "type": [
+                                "integer",
+                                "number",
+                                "string",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "default": 1,
+                              "description": "1-based occurrence index when phrase appears multiple times."
+                            },
+                            {
+                              "enum": [
+                                "",
+                                0,
+                                false,
+                                []
+                              ]
+                            }
+                          ],
+                          "description": "1-based occurrence index when phrase appears multiple times."
+                        }
+                      }
+                    },
+                    {
+                      "enum": [
+                        "",
+                        0,
+                        false,
+                        []
+                      ]
+                    }
+                  ],
+                  "description": "Timeline anchor locating a shot start, end, or reveal point."
+                },
+                "end": {
+                  "x-falsy-ok": true,
+                  "anyOf": [
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Timeline anchor locating a shot start, end, or reveal point.",
+                      "x-semantics": "Specify one of: {beat_index, offset_s?}, {phrase, occurrence?, edge?, offset_s?}, or {seconds}. beat_index and occurrence are 1-based; offset_s and seconds are in seconds.",
+                      "properties": {
+                        "beat_index": {
+                          "type": [
+                            "integer",
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 1,
+                          "description": "1-based index into script.beats."
+                        },
+                        "phrase": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Sub-phrase matched against the narration transcript."
+                        },
+                        "edge": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "start",
+                            "end",
+                            null
+                          ],
+                          "default": "start",
+                          "description": "Which edge of the matched phrase to anchor to."
+                        },
+                        "offset_s": {
+                          "x-falsy-ok": true,
+                          "anyOf": [
+                            {
+                              "type": [
+                                "number",
+                                "string",
+                                "null"
+                              ],
+                              "default": 0.0,
+                              "description": "Offset in seconds added to the anchor point."
+                            },
+                            {
+                              "enum": [
+                                "",
+                                0,
+                                false,
+                                []
+                              ]
+                            }
+                          ],
+                          "description": "Offset in seconds added to the anchor point."
+                        },
+                        "seconds": {
+                          "type": [
+                            "number",
+                            "string",
+                            "null"
+                          ],
+                          "minimum": 0.0,
+                          "description": "Absolute video timeline timestamp in seconds (>= 0)."
+                        },
+                        "occurrence": {
+                          "x-falsy-ok": true,
+                          "anyOf": [
+                            {
+                              "type": [
+                                "integer",
+                                "number",
+                                "string",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "default": 1,
+                              "description": "1-based occurrence index when phrase appears multiple times."
+                            },
+                            {
+                              "enum": [
+                                "",
+                                0,
+                                false,
+                                []
+                              ]
+                            }
+                          ],
+                          "description": "1-based occurrence index when phrase appears multiple times."
+                        }
+                      }
+                    },
+                    {
+                      "enum": [
+                        "",
+                        0,
+                        false,
+                        []
+                      ]
+                    }
+                  ],
+                  "description": "Timeline anchor locating a shot start, end, or reveal point."
+                },
+                "x": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "description": "Normalized horizontal position in [0, 1]."
+                },
+                "y": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "description": "Normalized vertical position in [0, 1]."
+                },
+                "align": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "left",
+                    "center",
+                    "right",
+                    null
+                  ],
+                  "description": "Horizontal text alignment."
+                },
+                "size": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "Font size in pixels."
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Text color as #RRGGBB hex or palette token."
+                },
+                "bg_color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Optional pill/background color as #RRGGBB hex or palette token."
+                },
+                "bg_opacity": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0.0,
+                  "maximum": 1.0,
+                  "description": "Background opacity in [0, 1]."
+                },
+                "pill": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Whether to draw a rounded pill behind the label."
+                },
+                "font": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Font role (display, body, mono, caption) or asset_id."
+                },
+                "number": {
+                  "type": [
+                    "integer",
+                    "number",
+                    "string",
+                    "null"
+                  ],
+                  "description": "Optional callout badge number."
+                }
+              }
+            }
+          },
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "points": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "layers": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "overlays": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "background_asset_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fact_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "description": "Key/value rows for card graphics.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "shotlist_v1.shot_type.still_motion",
+    "x-schema-completeness": "partial"
+  },
+  "defaults": {
+    "motion": {
+      "zoom_rate": 0.016,
+      "pan_rate": 0.021,
+      "max_zoom": 1.24,
+      "ease_s": 0.5,
+      "default_direction": "alternate"
+    },
+    "transition": {
+      "kind": "crossfade",
+      "duration_s": 0.5
+    }
+  },
+  "enums": {
+    "fit_modes": [
+      "cover",
+      "contain"
+    ]
+  },
+  "schemas": null,
+  "note": "Partial declarative schema derived from engine spec_rules plus common v2 envelope sections. additionalProperties is left open for undocumented/experimental fields; POST /v1/specs/validate is authoritative."
+}

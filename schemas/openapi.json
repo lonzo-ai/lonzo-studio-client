@@ -1,0 +1,4143 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lonzo Studio Channel API",
+    "version": "1.0.0",
+    "description": "Typed, versioned contract for Lonzo Studio v2 REST and MCP operations.",
+    "x-api-version": "v1"
+  },
+  "paths": {
+    "/v1/capabilities": {
+      "get": {
+        "operationId": "get_capabilities",
+        "summary": "Report live API and renderer capabilities",
+        "description": "Return the live contract version, supported MCP protocol versions, available renderers, shot types, graphic kinds, contract-backed operations, feature flags, platform limits, and authenticated channel limits.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCapabilitiesOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "discovery"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/specs/validate": {
+      "post": {
+        "operationId": "validate_spec",
+        "summary": "Dry-run validate a video spec",
+        "description": "Dry-run validate a spec JSON object against schema, cross-field rules, registry, bandit dimensions, and uploaded asset presence before spending TTS or render quota.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidateSpecOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateSpecInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/specs/{spec_id}": {
+      "get": {
+        "operationId": "get_spec_status",
+        "summary": "Get lifecycle status for a submitted spec",
+        "description": "Get current lifecycle status, render attempts, QA gate results, review status, and signed evidence URLs for a submitted spec.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSpecStatusOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "description": "Unique spec identifier returned by submit_spec.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Spec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/specs": {
+      "post": {
+        "operationId": "submit_spec",
+        "summary": "Submit a video spec for rendering and QA",
+        "description": "Validate and submit a spec JSON object for rendering and QA. Supports idempotency via idempotency_key (MCP) or Idempotency-Key header (REST).",
+        "responses": {
+          "202": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitSpecOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitSpecInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "list_specs",
+        "summary": "List recent specs for this channel",
+        "description": "List recent specs submitted by this channel, ordered newest first.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSpecsOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of specs to return (1-200, default 25).",
+            "schema": {
+              "default": 25,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/specs/{spec_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_spec",
+        "summary": "Withdraw a spec before publication",
+        "description": "Withdraw a spec before it is published, cancelling pending renders and queued publish items for this spec.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawSpecOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "description": "Spec identifier to withdraw.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Spec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawSpecInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/previews": {
+      "post": {
+        "operationId": "create_preview",
+        "summary": "Queue a preview render",
+        "description": "Queue a preview render of a shotlist_v1 spec (inline spec or spec_id). Same validation as submit. A preview is never reviewed, approved, or published. Options: fps, scale, tts ('voice'|'synthetic').",
+        "responses": {
+          "202": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePreviewOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePreviewInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "list_previews",
+        "summary": "List recent previews for this channel",
+        "description": "List this channel's previews, optionally filtered to one spec_id.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPreviewsOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "query",
+            "required": false,
+            "description": "Optional spec_id filter.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Spec Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of previews to return (1-200, default 25).",
+            "schema": {
+              "default": 25,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/previews/{preview_id}": {
+      "get": {
+        "operationId": "get_preview",
+        "summary": "Get preview status and artifact links",
+        "description": "Get a preview's state, QA gate results, and presigned artifact links.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPreviewOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "parameters": [
+          {
+            "name": "preview_id",
+            "in": "path",
+            "required": true,
+            "description": "Preview identifier returned by create_preview.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Preview Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/assets": {
+      "post": {
+        "operationId": "create_asset_upload",
+        "summary": "Create a channel-scoped asset upload URL",
+        "description": "Register an image, font, or audio asset for this channel and return an opaque asset_id plus a presigned S3 PUT URL and required headers.",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAssetUploadOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "assets"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssetUploadInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "list_assets",
+        "summary": "List assets for this channel",
+        "description": "List uploaded or pending assets belonging to this channel, optionally filtered by kind.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListAssetsOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "assets"
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Optional asset kind filter ('image', 'font', or 'audio').",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "enum": [
+                "image",
+                "font",
+                "audio"
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of assets to return (1-200, default 50).",
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/assets/{asset_id}": {
+      "get": {
+        "operationId": "get_asset",
+        "summary": "Get asset metadata and verify upload",
+        "description": "Read a channel asset record and verify whether its object has been uploaded to S3.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAssetOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "assets"
+        ],
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "description": "Asset identifier (ast_...).",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/specs/{spec_id}/revise": {
+      "post": {
+        "operationId": "revise_spec",
+        "summary": "Submit a revised full spec replacing an earlier spec",
+        "description": "Submit a revised full shotlist_v1 spec that replaces an earlier spec. Pending reviews on the prior revision are withdrawn. Requires idempotency_key.",
+        "responses": {
+          "202": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviseSpecOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "description": "Prior spec_id being revised.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Spec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviseSpecInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/specs/{spec_id}/revisions": {
+      "get": {
+        "operationId": "list_spec_revisions",
+        "summary": "List the revision chain for a spec",
+        "description": "List all revisions in the revision chain containing the given spec_id.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSpecRevisionsOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "description": "Spec identifier in the revision chain.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Spec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/specs/{spec_id}/rerender": {
+      "post": {
+        "operationId": "rerender_spec",
+        "summary": "Re-render an existing spec",
+        "description": "Render the same spec again after it failed, was withdrawn, or was rejected. Requires idempotency_key.",
+        "responses": {
+          "202": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RerenderSpecOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "description": "Spec identifier to re-render.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Spec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RerenderSpecInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/specs/{spec_id}/artifacts": {
+      "get": {
+        "operationId": "get_spec_artifacts",
+        "summary": "Get presigned artifact download URLs for a spec",
+        "description": "Return presigned GET URLs for rendered video, contact sheet, QA report, and covers.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSpecArtifactsOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "description": "Spec identifier.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Spec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/specs/{spec_id}/qa-report": {
+      "get": {
+        "operationId": "get_spec_qa_report",
+        "summary": "Get the QA report for a rendered spec",
+        "description": "Return the full QA report JSON and per-gate results for a spec's latest render.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSpecQaReportOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "specs"
+        ],
+        "parameters": [
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "description": "Spec identifier.",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Spec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/preview-review-pages": {
+      "post": {
+        "operationId": "create_preview_review_page",
+        "summary": "Create a preview review page",
+        "description": "Create a private, read-only review page for 1-24 of this channel's finished previews. Returns view_url, the viewing link to hand to the owner.",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePreviewReviewPageOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePreviewReviewPageInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "list_preview_review_pages",
+        "summary": "List preview review pages",
+        "description": "List this channel's review pages, newest first.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPreviewReviewPagesOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of review pages to return (1-100, default 25).",
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/preview-review-pages/{review_page_id}": {
+      "get": {
+        "operationId": "get_preview_review_page",
+        "summary": "Get a preview review page",
+        "description": "Get a review page's title, items, state and expiry. The viewing link is only returned when the page is created.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPreviewReviewPageOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "parameters": [
+          {
+            "name": "review_page_id",
+            "in": "path",
+            "required": true,
+            "description": "Review page identifier (prp_...).",
+            "schema": {
+              "pattern": "^prp_[0-9a-f]{12}$",
+              "title": "Review Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "revoke_preview_review_page",
+        "summary": "Revoke a preview review page",
+        "description": "Revoke a review page so its viewing link stops working immediately.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokePreviewReviewPageOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "parameters": [
+          {
+            "name": "review_page_id",
+            "in": "path",
+            "required": true,
+            "description": "Review page identifier (prp_...).",
+            "schema": {
+              "pattern": "^prp_[0-9a-f]{12}$",
+              "title": "Review Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/preview-review-pages/{review_page_id}/revoke": {
+      "post": {
+        "operationId": "revoke_preview_review_page_post",
+        "summary": "Revoke a preview review page (POST)",
+        "description": "Revoke a review page so its viewing link stops working immediately.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokePreviewReviewPageOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "previews"
+        ],
+        "parameters": [
+          {
+            "name": "review_page_id",
+            "in": "path",
+            "required": true,
+            "description": "Review page identifier (prp_...).",
+            "schema": {
+              "pattern": "^prp_[0-9a-f]{12}$",
+              "title": "Review Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokePreviewReviewPageInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schemas": {
+      "get": {
+        "operationId": "list_schemas",
+        "summary": "List available engine-derived spec schemas",
+        "description": "List available template, shot-type, and graphic-kind schemas derived from the live engine.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSchemasOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "discovery"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/schemas/{name}": {
+      "get": {
+        "operationId": "get_schema",
+        "summary": "Get a live engine-derived spec schema",
+        "description": "Return the live engine-derived JSON Schema, defaults, and allowed enums for a template ('shotlist_v1'), shot type, or graphic kind. Omit name on MCP to list available schemas.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSchemaOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input or spec validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "discovery"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "description": "Schema name (e.g. 'shotlist_v1', a shot type like 'image'/'graphic'/'title_card', or a graphic kind like 'card'/'timeline'). Omit to list available schemas.",
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Name"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorDetail": {
+        "additionalProperties": true,
+        "description": "Top-level structured error summary.",
+        "properties": {
+          "code": {
+            "description": "Stable machine-readable error code.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "description": "Human-readable error summary.",
+            "title": "Message",
+            "type": "string"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Primary offending field path, if applicable.",
+            "title": "Field"
+          },
+          "allowed_values": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Allowed values for the primary field, if any.",
+            "title": "Allowed Values"
+          },
+          "retryable": {
+            "default": false,
+            "description": "Whether retrying the same request later may succeed.",
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "FieldError": {
+        "additionalProperties": true,
+        "description": "Single structured error tied to an input or spec field.",
+        "properties": {
+          "code": {
+            "description": "Stable machine-readable error code.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "description": "Human-readable explanation of the failure.",
+            "title": "Message",
+            "type": "string"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Dot/bracket path to the offending field, if applicable.",
+            "title": "Field"
+          },
+          "allowed_values": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Enumerated allowed values or types when the field failed a value constraint.",
+            "title": "Allowed Values"
+          },
+          "retryable": {
+            "default": false,
+            "description": "Whether retrying the same request later may succeed.",
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "FieldError",
+        "type": "object"
+      },
+      "ErrorEnvelope": {
+        "additionalProperties": true,
+        "description": "Backward-compatible + structured error response envelope.",
+        "properties": {
+          "ok": {
+            "const": false,
+            "default": false,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "error": {
+            "description": "Short machine-readable error code (legacy-compatible).",
+            "title": "Error",
+            "type": "string"
+          },
+          "message": {
+            "description": "Human-readable error message.",
+            "title": "Message",
+            "type": "string"
+          },
+          "errors": {
+            "description": "Legacy flat list of error strings.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "error_detail": {
+            "$ref": "#/components/schemas/ErrorDetail",
+            "description": "Structured top-level error metadata."
+          },
+          "field_errors": {
+            "description": "All field-level validation errors collected in one pass.",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "title": "Field Errors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "error",
+          "message",
+          "error_detail"
+        ],
+        "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "ChannelCapabilities": {
+        "additionalProperties": true,
+        "description": "Authenticated channel context and live limits.",
+        "properties": {
+          "channel_id": {
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "published_templates": {
+            "description": "All registry templates published/visible to this channel (may include legacy templates not in live_renderers).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Published Templates",
+            "type": "array"
+          },
+          "usable_templates": {
+            "description": "Published templates that are live renderers and enabled for this channel right now.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Usable Templates",
+            "type": "array"
+          },
+          "legacy_published_templates": {
+            "description": "Published templates not in live_renderers (rejected on submit when reject_non_shotlist_submissions is true).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Legacy Published Templates",
+            "type": "array"
+          },
+          "enabled_style_renderers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Enabled Style Renderers",
+            "type": "array"
+          },
+          "preview_daily_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preview Daily Limit"
+          },
+          "preview_retention_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preview Retention Days"
+          },
+          "previews_used_today": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Previews created today in the channel timezone (counted against preview_daily_limit).",
+            "title": "Previews Used Today"
+          },
+          "previews_remaining_today": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Remaining preview quota today (max(0, preview_daily_limit - previews_used_today)).",
+            "title": "Previews Remaining Today"
+          },
+          "effective_qa_limits": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Effective shotlist_v1 QA limits after merging channel pack overrides with engine defaults.",
+            "title": "Effective Qa Limits"
+          }
+        },
+        "required": [
+          "channel_id"
+        ],
+        "title": "ChannelCapabilities",
+        "type": "object"
+      },
+      "OperationSummary": {
+        "additionalProperties": true,
+        "description": "Compact summary of a live contract-backed operation.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "mcp_tool": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mcp Tool"
+          },
+          "auth_required": {
+            "default": true,
+            "title": "Auth Required",
+            "type": "boolean"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "method",
+          "path"
+        ],
+        "title": "OperationSummary",
+        "type": "object"
+      },
+      "RendererCapabilities": {
+        "additionalProperties": true,
+        "description": "Live renderer availability reported by the API.",
+        "properties": {
+          "live_renderers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Live Renderers",
+            "type": "array"
+          },
+          "released_style_renderers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Released Style Renderers",
+            "type": "array"
+          },
+          "reject_non_shotlist_submissions": {
+            "default": true,
+            "title": "Reject Non Shotlist Submissions",
+            "type": "boolean"
+          },
+          "shot_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shot Types",
+            "type": "array"
+          },
+          "graphic_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Graphic Kinds",
+            "type": "array"
+          }
+        },
+        "title": "RendererCapabilities",
+        "type": "object"
+      },
+      "GetCapabilitiesOutput": {
+        "additionalProperties": true,
+        "description": "Live capabilities of the deployed Lonzo Studio API and MCP server.",
+        "properties": {
+          "ok": {
+            "const": true,
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "contract_version": {
+            "description": "Semver version of the typed API contract.",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "api_version": {
+            "description": "HTTP API path version prefix.",
+            "title": "Api Version",
+            "type": "string"
+          },
+          "mcp_protocol_versions": {
+            "description": "Supported MCP JSON-RPC protocol versions.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Mcp Protocol Versions",
+            "type": "array"
+          },
+          "worker_image_tag": {
+            "description": "Configured render worker image tag.",
+            "title": "Worker Image Tag",
+            "type": "string"
+          },
+          "openapi_path": {
+            "default": "/v1/openapi.json",
+            "description": "Path to the generated OpenAPI 3.1 document.",
+            "title": "Openapi Path",
+            "type": "string"
+          },
+          "renderers": {
+            "$ref": "#/components/schemas/RendererCapabilities"
+          },
+          "features": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Features",
+            "type": "object"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "title": "Limits",
+            "type": "object"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/OperationSummary"
+            },
+            "title": "Operations",
+            "type": "array"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelCapabilities"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "contract_version",
+          "api_version",
+          "mcp_protocol_versions",
+          "worker_image_tag",
+          "renderers"
+        ],
+        "title": "GetCapabilitiesOutput",
+        "type": "object"
+      },
+      "ValidateSpecOutput": {
+        "additionalProperties": true,
+        "description": "Validation result with backward-compatible string errors and structured field_errors.",
+        "properties": {
+          "ok": {
+            "description": "True when validation passed with zero errors.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "errors": {
+            "description": "Legacy flat error messages.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "warnings": {
+            "description": "Non-fatal validation warnings: plain strings or structured warning objects.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "field_errors": {
+            "description": "Structured field-level errors with codes, paths, allowed values, and retryability.",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "title": "Field Errors",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Short error code when ok is false.",
+            "title": "Error"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Summary error message when ok is false.",
+            "title": "Message"
+          },
+          "error_detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Structured top-level error detail when ok is false."
+          },
+          "resolved_template": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resolved Template"
+          },
+          "resolved_features": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Features"
+          },
+          "missing_assets": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Missing Assets"
+          },
+          "bandit_dimensions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bandit Dimensions"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "ValidateSpecOutput",
+        "type": "object"
+      },
+      "ValidateSpecInput": {
+        "description": "Input for dry-run spec validation.",
+        "properties": {
+          "spec": {
+            "additionalProperties": true,
+            "description": "Complete spec JSON object (no platform_state).",
+            "title": "Spec",
+            "type": "object"
+          },
+          "strict": {
+            "default": false,
+            "description": "Opt-in strict mode flag for canary validation checks.",
+            "title": "Strict",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "title": "ValidateSpecInput",
+        "type": "object"
+      },
+      "GetSpecStatusOutput": {
+        "additionalProperties": true,
+        "description": "Lifecycle status, render attempt, review state, and signed evidence URLs for a spec.",
+        "properties": {
+          "ok": {
+            "description": "True when the spec was found.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Spec"
+          },
+          "render": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Render"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Review"
+          },
+          "evidence_urls": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Evidence Urls",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "GetSpecStatusOutput",
+        "type": "object"
+      },
+      "SubmitSpecOutput": {
+        "additionalProperties": true,
+        "description": "Accepted spec submission queued for rendering.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the spec was accepted.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "spec_id": {
+            "description": "Assigned spec identifier.",
+            "title": "Spec Id",
+            "type": "string"
+          },
+          "render_id": {
+            "description": "Assigned render identifier.",
+            "title": "Render Id",
+            "type": "string"
+          },
+          "channel_id": {
+            "description": "Owning channel identifier.",
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "state": {
+            "description": "Initial lifecycle state (e.g. 'draft').",
+            "title": "State",
+            "type": "string"
+          },
+          "template_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Template Ref"
+          },
+          "feature_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Feature Refs",
+            "type": "array"
+          },
+          "spec_s3_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Spec S3 Uri"
+          },
+          "batch_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Batch Job Id"
+          },
+          "variance_profile": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Variance Profile"
+          },
+          "bandit_dimensions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bandit Dimensions"
+          },
+          "warnings": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spec_id",
+          "render_id",
+          "channel_id",
+          "state"
+        ],
+        "title": "SubmitSpecOutput",
+        "type": "object"
+      },
+      "SubmitSpecInput": {
+        "description": "Input for submitting a video spec for rendering and QA.",
+        "properties": {
+          "spec": {
+            "additionalProperties": true,
+            "description": "Complete spec JSON object (no platform_state).",
+            "title": "Spec",
+            "type": "object"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional idempotency key to deduplicate retries (also accepted via Idempotency-Key header on REST).",
+            "title": "Idempotency Key"
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "title": "SubmitSpecInput",
+        "type": "object"
+      },
+      "ListSpecsOutput": {
+        "additionalProperties": true,
+        "description": "Paginated list of recent specs for the authenticated channel.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when listing succeeded.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "specs": {
+            "description": "Recent specs ordered newest first.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Specs",
+            "type": "array"
+          }
+        },
+        "title": "ListSpecsOutput",
+        "type": "object"
+      },
+      "WithdrawSpecOutput": {
+        "additionalProperties": true,
+        "description": "Result of withdrawing a spec.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the spec was withdrawn.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "spec_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Spec Id"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "State"
+          }
+        },
+        "title": "WithdrawSpecOutput",
+        "type": "object"
+      },
+      "WithdrawSpecInput": {
+        "description": "Input for withdrawing a spec before publication.",
+        "properties": {
+          "spec_id": {
+            "description": "Spec identifier to withdraw.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Spec Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spec_id"
+        ],
+        "title": "WithdrawSpecInput",
+        "type": "object"
+      },
+      "CreatePreviewOutput": {
+        "additionalProperties": true,
+        "description": "Accepted preview render queued on AWS Batch.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the preview was queued.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "preview_id": {
+            "description": "Assigned preview identifier.",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "state": {
+            "description": "Initial preview state (e.g. 'queued').",
+            "title": "State",
+            "type": "string"
+          },
+          "source_spec_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Spec Id"
+          },
+          "options": {
+            "additionalProperties": true,
+            "title": "Options",
+            "type": "object"
+          },
+          "warnings": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preview_id",
+          "state"
+        ],
+        "title": "CreatePreviewOutput",
+        "type": "object"
+      },
+      "PreviewOptions": {
+        "additionalProperties": true,
+        "description": "Optional preview render overrides (omitted fields inherit channel-pack defaults).",
+        "properties": {
+          "fps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Target preview frames per second (clamped between platform minimum and canvas fps).",
+            "title": "Fps"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Resolution scale factor (clamped to 0.25-1.0).",
+            "title": "Scale"
+          },
+          "tts": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "TTS mode: 'voice' (channel voice), 'synthetic' (free synthetic voice), or 'supplied' (preview-only supplied narration).",
+            "enum": [
+              "voice",
+              "synthetic",
+              "supplied"
+            ],
+            "title": "Tts"
+          },
+          "shot_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Reserved for future per-shot previews; currently returns a warning and renders the full video.",
+            "title": "Shot Ids"
+          }
+        },
+        "title": "PreviewOptions",
+        "type": "object"
+      },
+      "CreatePreviewInput": {
+        "description": "Input for queuing a preview render (inline spec or existing spec_id).",
+        "properties": {
+          "spec": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Inline shotlist_v1 spec JSON object to preview.",
+            "title": "Spec"
+          },
+          "spec_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Existing spec_id whose stored spec should be previewed.",
+            "title": "Spec Id"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviewOptions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional preview settings (fps, scale, tts)."
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional idempotency key (also accepted via Idempotency-Key header on REST).",
+            "title": "Idempotency Key"
+          }
+        },
+        "title": "CreatePreviewInput",
+        "type": "object"
+      },
+      "GetPreviewOutput": {
+        "additionalProperties": true,
+        "description": "Preview render status, QA gate results, and presigned artifact URLs.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the preview was found.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "preview_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preview Id"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "State"
+          },
+          "artifacts": {
+            "additionalProperties": true,
+            "title": "Artifacts",
+            "type": "object"
+          }
+        },
+        "title": "GetPreviewOutput",
+        "type": "object"
+      },
+      "ListPreviewsOutput": {
+        "additionalProperties": true,
+        "description": "List of recent previews with presigned artifact URLs.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when listing succeeded.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "previews": {
+            "description": "Recent previews ordered newest first.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Previews",
+            "type": "array"
+          }
+        },
+        "title": "ListPreviewsOutput",
+        "type": "object"
+      },
+      "CreateAssetUploadOutput": {
+        "additionalProperties": true,
+        "description": "Created asset record and presigned S3 PUT upload instructions.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the upload URL was created.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "asset_id": {
+            "description": "Opaque asset identifier (ast_...).",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "channel_id": {
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "max_size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Size Bytes"
+          },
+          "upload": {
+            "additionalProperties": true,
+            "description": "Presigned PUT method, URL, headers, and expiry.",
+            "title": "Upload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "asset_id",
+          "channel_id",
+          "kind",
+          "filename",
+          "content_type",
+          "size_bytes"
+        ],
+        "title": "CreateAssetUploadOutput",
+        "type": "object"
+      },
+      "CreateAssetUploadInput": {
+        "description": "Input for registering a channel-scoped asset and obtaining a presigned S3 PUT URL.",
+        "properties": {
+          "kind": {
+            "description": "Asset kind: 'image', 'font', or 'audio'.",
+            "enum": [
+              "image",
+              "font",
+              "audio"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "filename": {
+            "description": "Original filename with extension.",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "content_type": {
+            "description": "MIME content type (e.g. image/png).",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Content Type",
+            "type": "string"
+          },
+          "size_bytes": {
+            "description": "Exact byte size of the file to upload.",
+            "minimum": 1,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional 64-char hex SHA-256 checksum.",
+            "title": "Sha256"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional asset metadata (source credit, license, etc.).",
+            "title": "Metadata"
+          }
+        },
+        "required": [
+          "kind",
+          "filename",
+          "content_type",
+          "size_bytes"
+        ],
+        "title": "CreateAssetUploadInput",
+        "type": "object"
+      },
+      "ListAssetsOutput": {
+        "additionalProperties": true,
+        "description": "List of assets belonging to this channel.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when listing succeeded.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "assets": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Assets",
+            "type": "array"
+          }
+        },
+        "title": "ListAssetsOutput",
+        "type": "object"
+      },
+      "GetAssetOutput": {
+        "additionalProperties": true,
+        "description": "Asset metadata and S3 upload verification status.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the asset was found.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "asset": {
+            "additionalProperties": true,
+            "title": "Asset",
+            "type": "object"
+          }
+        },
+        "title": "GetAssetOutput",
+        "type": "object"
+      },
+      "ReviseSpecOutput": {
+        "additionalProperties": true,
+        "description": "Accepted spec revision queued for rendering and QA.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the revision was accepted.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "spec_id": {
+            "title": "Spec Id",
+            "type": "string"
+          },
+          "render_id": {
+            "title": "Render Id",
+            "type": "string"
+          },
+          "revises_spec_id": {
+            "title": "Revises Spec Id",
+            "type": "string"
+          },
+          "spec_revision": {
+            "title": "Spec Revision",
+            "type": "integer"
+          },
+          "superseded_review_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Superseded Review Ids",
+            "type": "array"
+          },
+          "superseded_spec_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Superseded Spec Ids",
+            "type": "array"
+          },
+          "batch_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Batch Job Id"
+          },
+          "state": {
+            "default": "draft",
+            "title": "State",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spec_id",
+          "render_id",
+          "revises_spec_id",
+          "spec_revision"
+        ],
+        "title": "ReviseSpecOutput",
+        "type": "object"
+      },
+      "ReviseSpecInput": {
+        "description": "Input for submitting a revised full spec replacing an earlier spec.",
+        "properties": {
+          "spec_id": {
+            "description": "Prior spec_id being revised.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Spec Id",
+            "type": "string"
+          },
+          "spec": {
+            "additionalProperties": true,
+            "description": "Full revised shotlist_v1 spec JSON object.",
+            "title": "Spec",
+            "type": "object"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional human-readable revision reason.",
+            "title": "Reason"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Idempotency key (required; also accepted via Idempotency-Key header on REST).",
+            "title": "Idempotency Key"
+          }
+        },
+        "required": [
+          "spec_id",
+          "spec"
+        ],
+        "title": "ReviseSpecInput",
+        "type": "object"
+      },
+      "ListSpecRevisionsOutput": {
+        "additionalProperties": true,
+        "description": "Revision chain for a spec.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when listing succeeded.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "revisions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Revisions",
+            "type": "array"
+          }
+        },
+        "title": "ListSpecRevisionsOutput",
+        "type": "object"
+      },
+      "RerenderSpecOutput": {
+        "additionalProperties": true,
+        "description": "Accepted re-render queued on AWS Batch.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the re-render was queued.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "spec_id": {
+            "title": "Spec Id",
+            "type": "string"
+          },
+          "render_id": {
+            "title": "Render Id",
+            "type": "string"
+          },
+          "previous_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Previous State"
+          },
+          "batch_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Batch Job Id"
+          },
+          "state": {
+            "default": "draft",
+            "title": "State",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spec_id",
+          "render_id"
+        ],
+        "title": "RerenderSpecOutput",
+        "type": "object"
+      },
+      "RerenderSpecInput": {
+        "description": "Input for re-rendering an existing spec after failure, withdrawal, or rejection.",
+        "properties": {
+          "spec_id": {
+            "description": "Spec identifier to re-render.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Spec Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional human-readable re-render reason.",
+            "title": "Reason"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Idempotency key (required; also accepted via Idempotency-Key header on REST).",
+            "title": "Idempotency Key"
+          }
+        },
+        "required": [
+          "spec_id"
+        ],
+        "title": "RerenderSpecInput",
+        "type": "object"
+      },
+      "GetSpecArtifactsOutput": {
+        "additionalProperties": true,
+        "description": "Presigned download URLs for rendered artifacts and covers.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when artifacts were resolved.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "spec_id": {
+            "title": "Spec Id",
+            "type": "string"
+          },
+          "render_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Render Id"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "State"
+          },
+          "attempt_count": {
+            "default": 0,
+            "title": "Attempt Count",
+            "type": "integer"
+          },
+          "artifacts": {
+            "additionalProperties": true,
+            "title": "Artifacts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "spec_id"
+        ],
+        "title": "GetSpecArtifactsOutput",
+        "type": "object"
+      },
+      "GetSpecQaReportOutput": {
+        "additionalProperties": true,
+        "description": "Full QA report JSON and per-gate results for a rendered spec.",
+        "properties": {
+          "ok": {
+            "default": true,
+            "description": "True when the QA report was loaded.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "spec_id": {
+            "title": "Spec Id",
+            "type": "string"
+          },
+          "render_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Render Id"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "State"
+          },
+          "qa_report": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Qa Report"
+          },
+          "qa_results": {
+            "items": {},
+            "title": "Qa Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spec_id"
+        ],
+        "title": "GetSpecQaReportOutput",
+        "type": "object"
+      },
+      "ReviewPageView": {
+        "additionalProperties": true,
+        "properties": {
+          "review_page_id": {
+            "title": "Review Page Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "state": {
+            "description": "active, revoked or expired.",
+            "title": "State",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expires At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revoked At"
+          },
+          "view_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Viewing link. Only returned when the page is created.",
+            "title": "View Url"
+          }
+        },
+        "required": [
+          "review_page_id",
+          "state"
+        ],
+        "title": "ReviewPageView",
+        "type": "object"
+      },
+      "CreatePreviewReviewPageOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "review_page": {
+            "$ref": "#/components/schemas/ReviewPageView"
+          }
+        },
+        "required": [
+          "review_page"
+        ],
+        "title": "CreatePreviewReviewPageOutput",
+        "type": "object"
+      },
+      "ReviewPageItemInput": {
+        "additionalProperties": false,
+        "description": "One preview shown on a review page.",
+        "properties": {
+          "preview_id": {
+            "description": "A finished preview of this channel.",
+            "pattern": "^prv_[0-9a-f]{12}$",
+            "title": "Preview Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Short plain-language name shown above the video.",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional one-line plain-language description.",
+            "title": "Description"
+          }
+        },
+        "required": [
+          "preview_id",
+          "label"
+        ],
+        "title": "ReviewPageItemInput",
+        "type": "object"
+      },
+      "CreatePreviewReviewPageInput": {
+        "additionalProperties": false,
+        "description": "Input for creating a private, read-only preview review page.",
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional page title.",
+            "title": "Title"
+          },
+          "items": {
+            "description": "Previews in the order they should appear.",
+            "items": {
+              "$ref": "#/components/schemas/ReviewPageItemInput"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CreatePreviewReviewPageInput",
+        "type": "object"
+      },
+      "ListPreviewReviewPagesOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "review_pages": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPageView"
+            },
+            "title": "Review Pages",
+            "type": "array"
+          }
+        },
+        "title": "ListPreviewReviewPagesOutput",
+        "type": "object"
+      },
+      "GetPreviewReviewPageOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "review_page": {
+            "$ref": "#/components/schemas/ReviewPageView"
+          }
+        },
+        "required": [
+          "review_page"
+        ],
+        "title": "GetPreviewReviewPageOutput",
+        "type": "object"
+      },
+      "RevokePreviewReviewPageOutput": {
+        "additionalProperties": true,
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "review_page": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewPageView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "title": "RevokePreviewReviewPageOutput",
+        "type": "object"
+      },
+      "RevokePreviewReviewPageInput": {
+        "additionalProperties": false,
+        "properties": {
+          "review_page_id": {
+            "description": "Review page identifier (prp_...).",
+            "pattern": "^prp_[0-9a-f]{12}$",
+            "title": "Review Page Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_page_id"
+        ],
+        "title": "RevokePreviewReviewPageInput",
+        "type": "object"
+      },
+      "SchemaSummary": {
+        "additionalProperties": true,
+        "description": "Summary entry for an available spec, shot-type, or graphic-kind schema.",
+        "properties": {
+          "name": {
+            "description": "Schema identifier passed to GET /v1/schemas/{name} or MCP get_schema.",
+            "title": "Name",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Schema category: 'template', 'shot_type', or 'graphic_kind'.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "available": {
+            "default": true,
+            "title": "Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "title": "SchemaSummary",
+        "type": "object"
+      },
+      "ListSchemasOutput": {
+        "additionalProperties": true,
+        "description": "Index of live engine-derived schemas available via get_schema.",
+        "properties": {
+          "ok": {
+            "const": true,
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "engine_rules_available": {
+            "default": true,
+            "description": "False when running against an older engine build that lacks declarative spec_rules.",
+            "title": "Engine Rules Available",
+            "type": "boolean"
+          },
+          "schemas": {
+            "items": {
+              "$ref": "#/components/schemas/SchemaSummary"
+            },
+            "title": "Schemas",
+            "type": "array"
+          }
+        },
+        "title": "ListSchemasOutput",
+        "type": "object"
+      },
+      "GetSchemaOutput": {
+        "additionalProperties": true,
+        "description": "Live engine-derived JSON Schema, defaults, and enums for a template, shot type, or graphic kind.",
+        "properties": {
+          "ok": {
+            "const": true,
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kind"
+          },
+          "engine_rules_available": {
+            "default": true,
+            "title": "Engine Rules Available",
+            "type": "boolean"
+          },
+          "json_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Json Schema"
+          },
+          "defaults": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Defaults"
+          },
+          "enums": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Enums"
+          },
+          "schemas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SchemaSummary"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Schemas"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Note"
+          }
+        },
+        "title": "GetSchemaOutput",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Channel API key passed as Authorization: Bearer <key>."
+      }
+    }
+  }
+}

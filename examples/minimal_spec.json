@@ -1,0 +1,174 @@
+{
+  "spec_version": "short-spec-v1",
+  "identity": {
+    "channel_id": "your-channel",
+    "brief_id": "moon-intro",
+    "variant_id": "v1",
+    "topic": {
+      "title": "The Moon"
+    }
+  },
+  "script": {
+    "beats": [
+      {
+        "beat_index": 1,
+        "narration": "The Moon travels around the Earth, staying close to our planet."
+      },
+      {
+        "beat_index": 2,
+        "narration": "One orbit takes about twenty-seven days relative to the stars."
+      },
+      {
+        "beat_index": 3,
+        "narration": "The same side of the Moon always faces the Earth."
+      },
+      {
+        "beat_index": 4,
+        "narration": "Earth is the third planet from the Sun in our system."
+      },
+      {
+        "beat_index": 5,
+        "narration": "These simple facts help explain how the Moon moves each month."
+      },
+      {
+        "beat_index": 6,
+        "narration": "Look up at night and you can see the Moon yourself."
+      }
+    ]
+  },
+  "visual": {
+    "render_engine_family": "shotlist_v1",
+    "caption_style": {
+      "burned_in": true
+    },
+    "assets": [
+      {
+        "kind": "image",
+        "asset_id": "ast_REPLACE_IMAGE_1",
+        "width_px": 1080,
+        "height_px": 1920,
+        "provenance": {
+          "source": "Original artwork",
+          "license": "CC0",
+          "credit": "Your Name"
+        }
+      },
+      {
+        "kind": "image",
+        "asset_id": "ast_REPLACE_IMAGE_2",
+        "width_px": 1080,
+        "height_px": 1920,
+        "provenance": {
+          "source": "Original artwork",
+          "license": "CC0",
+          "credit": "Your Name"
+        }
+      },
+      {
+        "kind": "image",
+        "asset_id": "ast_REPLACE_IMAGE_3",
+        "width_px": 1080,
+        "height_px": 1920,
+        "provenance": {
+          "source": "Original artwork",
+          "license": "CC0",
+          "credit": "Your Name"
+        }
+      }
+    ],
+    "shots": [
+      {
+        "shot_id": "s1",
+        "shot_type": "image",
+        "start": {
+          "beat_index": 1
+        },
+        "asset_id": "ast_REPLACE_IMAGE_1"
+      },
+      {
+        "shot_id": "s2",
+        "shot_type": "image",
+        "start": {
+          "beat_index": 2
+        },
+        "asset_id": "ast_REPLACE_IMAGE_2"
+      },
+      {
+        "shot_id": "s3",
+        "shot_type": "image",
+        "start": {
+          "beat_index": 3
+        },
+        "asset_id": "ast_REPLACE_IMAGE_3"
+      },
+      {
+        "shot_id": "s4",
+        "shot_type": "card",
+        "start": {
+          "beat_index": 4
+        },
+        "fact_ids": [
+          "f1"
+        ],
+        "graphic": {
+          "title": "Earth",
+          "rows": [
+            {
+              "key": "Position",
+              "value": "Third planet"
+            }
+          ]
+        }
+      },
+      {
+        "shot_id": "s5",
+        "shot_type": "counter",
+        "start": {
+          "beat_index": 5
+        },
+        "fact_ids": [
+          "f1"
+        ],
+        "graphic": {
+          "label": "Days per orbit",
+          "start_value": 0,
+          "end_value": 27
+        }
+      },
+      {
+        "shot_id": "s6",
+        "shot_type": "card",
+        "start": {
+          "beat_index": 6
+        },
+        "fact_ids": [
+          "f1"
+        ],
+        "graphic": {
+          "title": "Look up",
+          "rows": [
+            {
+              "key": "Object",
+              "value": "The Moon"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "fact_bank": {
+    "facts": [
+      {
+        "fact_id": "f1",
+        "text": "Earth is the third planet from the Sun, and the Moon orbits Earth about every 27 days.",
+        "provenance": {
+          "source_label": "NASA",
+          "source_url": "https://science.nasa.gov/moon/"
+        }
+      }
+    ]
+  },
+  "publish": {
+    "hold_for_approval": true
+  }
+}

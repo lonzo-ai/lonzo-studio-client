@@ -1,0 +1,521 @@
+{
+  "contract_version": "1.0.0",
+  "api_version": "v1",
+  "mcp_protocol_versions": [
+    "2025-03-26",
+    "2025-06-18"
+  ],
+  "operations_count": 24,
+  "schemas": [
+    "shotlist_v1",
+    "archival_photo",
+    "camera_path",
+    "card",
+    "counter",
+    "image",
+    "label_connector",
+    "layered_parallax",
+    "path_draw",
+    "shape_dimension",
+    "still_motion",
+    "timeline"
+  ],
+  "operations": [
+    {
+      "name": "get_capabilities",
+      "method": "GET",
+      "path": "/v1/capabilities",
+      "mcp_tool": "get_capabilities",
+      "auth_required": true,
+      "tags": [
+        "discovery"
+      ],
+      "input_fields": [],
+      "output_fields": [
+        "ok",
+        "contract_version",
+        "api_version",
+        "mcp_protocol_versions",
+        "worker_image_tag",
+        "openapi_path",
+        "renderers",
+        "features",
+        "limits",
+        "operations",
+        "channel"
+      ]
+    },
+    {
+      "name": "validate_spec",
+      "method": "POST",
+      "path": "/v1/specs/validate",
+      "mcp_tool": "validate_spec",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec",
+        "strict"
+      ],
+      "output_fields": [
+        "ok",
+        "errors",
+        "warnings",
+        "field_errors",
+        "error",
+        "message",
+        "error_detail",
+        "resolved_template",
+        "resolved_features",
+        "missing_assets",
+        "bandit_dimensions"
+      ]
+    },
+    {
+      "name": "get_spec_status",
+      "method": "GET",
+      "path": "/v1/specs/{spec_id}",
+      "mcp_tool": "get_spec_status",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec_id"
+      ],
+      "output_fields": [
+        "ok",
+        "spec",
+        "render",
+        "review",
+        "evidence_urls"
+      ]
+    },
+    {
+      "name": "submit_spec",
+      "method": "POST",
+      "path": "/v1/specs",
+      "mcp_tool": "submit_spec",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec",
+        "idempotency_key"
+      ],
+      "output_fields": [
+        "ok",
+        "spec_id",
+        "render_id",
+        "channel_id",
+        "state",
+        "template_ref",
+        "feature_refs",
+        "spec_s3_uri",
+        "batch_job_id",
+        "variance_profile",
+        "bandit_dimensions",
+        "warnings"
+      ]
+    },
+    {
+      "name": "list_specs",
+      "method": "GET",
+      "path": "/v1/specs",
+      "mcp_tool": "list_specs",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "limit"
+      ],
+      "output_fields": [
+        "ok",
+        "specs"
+      ]
+    },
+    {
+      "name": "withdraw_spec",
+      "method": "POST",
+      "path": "/v1/specs/{spec_id}/withdraw",
+      "mcp_tool": "withdraw_spec",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec_id"
+      ],
+      "output_fields": [
+        "ok",
+        "spec_id",
+        "state"
+      ]
+    },
+    {
+      "name": "create_preview",
+      "method": "POST",
+      "path": "/v1/previews",
+      "mcp_tool": "create_preview",
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "spec",
+        "spec_id",
+        "options",
+        "idempotency_key"
+      ],
+      "output_fields": [
+        "ok",
+        "preview_id",
+        "state",
+        "source_spec_id",
+        "options",
+        "warnings"
+      ]
+    },
+    {
+      "name": "get_preview",
+      "method": "GET",
+      "path": "/v1/previews/{preview_id}",
+      "mcp_tool": "get_preview",
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "preview_id"
+      ],
+      "output_fields": [
+        "ok",
+        "preview_id",
+        "state",
+        "artifacts"
+      ]
+    },
+    {
+      "name": "list_previews",
+      "method": "GET",
+      "path": "/v1/previews",
+      "mcp_tool": "list_previews",
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "spec_id",
+        "limit"
+      ],
+      "output_fields": [
+        "ok",
+        "previews"
+      ]
+    },
+    {
+      "name": "create_asset_upload",
+      "method": "POST",
+      "path": "/v1/assets",
+      "mcp_tool": "create_asset_upload",
+      "auth_required": true,
+      "tags": [
+        "assets"
+      ],
+      "input_fields": [
+        "kind",
+        "filename",
+        "content_type",
+        "size_bytes",
+        "sha256",
+        "metadata"
+      ],
+      "output_fields": [
+        "ok",
+        "asset_id",
+        "channel_id",
+        "kind",
+        "filename",
+        "content_type",
+        "size_bytes",
+        "max_size_bytes",
+        "upload"
+      ]
+    },
+    {
+      "name": "list_assets",
+      "method": "GET",
+      "path": "/v1/assets",
+      "mcp_tool": "list_assets",
+      "auth_required": true,
+      "tags": [
+        "assets"
+      ],
+      "input_fields": [
+        "kind",
+        "limit"
+      ],
+      "output_fields": [
+        "ok",
+        "assets"
+      ]
+    },
+    {
+      "name": "get_asset",
+      "method": "GET",
+      "path": "/v1/assets/{asset_id}",
+      "mcp_tool": "get_asset",
+      "auth_required": true,
+      "tags": [
+        "assets"
+      ],
+      "input_fields": [
+        "asset_id"
+      ],
+      "output_fields": [
+        "ok",
+        "asset"
+      ]
+    },
+    {
+      "name": "revise_spec",
+      "method": "POST",
+      "path": "/v1/specs/{spec_id}/revise",
+      "mcp_tool": "revise_spec",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec_id",
+        "spec",
+        "reason",
+        "idempotency_key"
+      ],
+      "output_fields": [
+        "ok",
+        "spec_id",
+        "render_id",
+        "revises_spec_id",
+        "spec_revision",
+        "superseded_review_ids",
+        "superseded_spec_ids",
+        "batch_job_id",
+        "state",
+        "warnings"
+      ]
+    },
+    {
+      "name": "list_spec_revisions",
+      "method": "GET",
+      "path": "/v1/specs/{spec_id}/revisions",
+      "mcp_tool": "list_spec_revisions",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec_id"
+      ],
+      "output_fields": [
+        "ok",
+        "revisions"
+      ]
+    },
+    {
+      "name": "rerender_spec",
+      "method": "POST",
+      "path": "/v1/specs/{spec_id}/rerender",
+      "mcp_tool": "rerender_spec",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec_id",
+        "reason",
+        "idempotency_key"
+      ],
+      "output_fields": [
+        "ok",
+        "spec_id",
+        "render_id",
+        "previous_state",
+        "batch_job_id",
+        "state",
+        "warnings"
+      ]
+    },
+    {
+      "name": "get_spec_artifacts",
+      "method": "GET",
+      "path": "/v1/specs/{spec_id}/artifacts",
+      "mcp_tool": "get_spec_artifacts",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec_id"
+      ],
+      "output_fields": [
+        "ok",
+        "spec_id",
+        "render_id",
+        "state",
+        "attempt_count",
+        "artifacts"
+      ]
+    },
+    {
+      "name": "get_spec_qa_report",
+      "method": "GET",
+      "path": "/v1/specs/{spec_id}/qa-report",
+      "mcp_tool": "get_spec_qa_report",
+      "auth_required": true,
+      "tags": [
+        "specs"
+      ],
+      "input_fields": [
+        "spec_id"
+      ],
+      "output_fields": [
+        "ok",
+        "spec_id",
+        "render_id",
+        "state",
+        "qa_report",
+        "qa_results"
+      ]
+    },
+    {
+      "name": "create_preview_review_page",
+      "method": "POST",
+      "path": "/v1/preview-review-pages",
+      "mcp_tool": "create_preview_review_page",
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "title",
+        "items"
+      ],
+      "output_fields": [
+        "ok",
+        "review_page"
+      ]
+    },
+    {
+      "name": "list_preview_review_pages",
+      "method": "GET",
+      "path": "/v1/preview-review-pages",
+      "mcp_tool": "list_preview_review_pages",
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "limit"
+      ],
+      "output_fields": [
+        "ok",
+        "review_pages"
+      ]
+    },
+    {
+      "name": "get_preview_review_page",
+      "method": "GET",
+      "path": "/v1/preview-review-pages/{review_page_id}",
+      "mcp_tool": "get_preview_review_page",
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "review_page_id"
+      ],
+      "output_fields": [
+        "ok",
+        "review_page"
+      ]
+    },
+    {
+      "name": "revoke_preview_review_page",
+      "method": "DELETE",
+      "path": "/v1/preview-review-pages/{review_page_id}",
+      "mcp_tool": "revoke_preview_review_page",
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "review_page_id"
+      ],
+      "output_fields": [
+        "ok",
+        "review_page"
+      ]
+    },
+    {
+      "name": "revoke_preview_review_page_post",
+      "method": "POST",
+      "path": "/v1/preview-review-pages/{review_page_id}/revoke",
+      "mcp_tool": null,
+      "auth_required": true,
+      "tags": [
+        "previews"
+      ],
+      "input_fields": [
+        "review_page_id"
+      ],
+      "output_fields": [
+        "ok",
+        "review_page"
+      ]
+    },
+    {
+      "name": "list_schemas",
+      "method": "GET",
+      "path": "/v1/schemas",
+      "mcp_tool": null,
+      "auth_required": true,
+      "tags": [
+        "discovery"
+      ],
+      "input_fields": [],
+      "output_fields": [
+        "ok",
+        "engine_rules_available",
+        "schemas"
+      ]
+    },
+    {
+      "name": "get_schema",
+      "method": "GET",
+      "path": "/v1/schemas/{name}",
+      "mcp_tool": "get_schema",
+      "auth_required": true,
+      "tags": [
+        "discovery"
+      ],
+      "input_fields": [
+        "name"
+      ],
+      "output_fields": [
+        "ok",
+        "name",
+        "kind",
+        "engine_rules_available",
+        "json_schema",
+        "defaults",
+        "enums",
+        "schemas",
+        "note"
+      ]
+    }
+  ]
+}
